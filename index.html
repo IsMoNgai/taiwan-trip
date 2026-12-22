@@ -157,10 +157,10 @@ try{$('cyn').value=localStorage.getItem('who')||''}catch{}
 const FORM={"api": "https://script.google.com/macros/s/AKfycbwKr6Uh-zuo9Zl5BzKgqr3h-Sq0ookTZKxEeq8fBdjXfdbAgKEDH9LrZ7UZDEkVXQJh9A/exec", "form": "https://docs.google.com/forms/d/e/1FAIpQLSfTYoR-n8fTwZmjjWDnjo1yuRFkIDtC_YDm8bZZKrwHdg113A/viewform", "ids": ["entry.465432729", "entry.2045718664", "entry.1677570988"]};
 // totals from the Google Form, read through its script: {n, routes:{name:count}, stops:{'day|stop':[want, don't want]}}; no names
 // level: (want - don't want) / people who submitted: half or more is high, below zero is low, the rest is middle
-const totals=D=>{const N=+D.n||0,g=RT.map(r=>+D.routes[r[1]]||0),m=Math.max(...g),lead=RT.filter((r,i)=>m&&g[i]===m).map(r=>r[1]),tie=lead.length>1;document.body.classList.add('sc');
+const totals=D=>{const N=+D.n||0,g=RT.map(r=>+D.routes[r[1]]||0),m=Math.max(0,...g),lead=RT.filter((r,i)=>m&&g[i]===m).map(r=>r[1]),tie=lead.length>1;document.body.classList.add('sc');
 $('vsum').hidden=false;$('vsum').textContent=N?`想去程度：${N} 人已提交。高＝「想去」減「不想去」達提交人數一半或以上；低＝「不想去」較多；其他是中。`:'想去程度：還沒有人提交。';
 g.forEach((c,i)=>T[i].lastChild.textContent=`${c} 票`+(m&&c===m?tie?'・平手':'・領先':''));
-$('rs').replaceChildren(...[m?tie?`路線投票：${lead.join('、')}平手，各 ${m} 票`:`路線投票：${lead[0]}領先，${m} 票`:'路線投票：還沒有人選','行程和費用暫時按海線計算。'].map(t=>{const p=document.createElement('p');p.textContent=t;return p}));$('rs').hidden=false;
+if($('rs')){$('rs').replaceChildren(...[m?tie?`路線投票：${lead.join('、')}平手，各 ${m} 票`:`路線投票：${lead[0]}領先，${m} 票`:'路線投票：還沒有人選','行程和費用暫時按海線計算。'].map(t=>{const p=document.createElement('p');p.textContent=t;return p}));$('rs').hidden=false}
 for(const p of picks){const[y,n]=Object.hasOwn(D.stops,p.key)?D.stops[p.key].map(Number):[0,0],d=(y-n)/N,[c,w]=!N?['','還沒有人提交']:!y&&!n?['','未有人剔']:d>=.5?['h','想去程度：高']:d<0?['l','想去程度：低']:['m','想去程度：中'];p.chip.className=c;p.chip.textContent=p.multi+w+(y||n?`（想去 ${y}，不想去 ${n}）`:'')}};
 let sent=false;const load=()=>fetch(FORM.api+'?data=1').then(r=>r.json()).then(totals).catch(()=>{if(!document.body.classList.contains('sc')){$('vsum').hidden=false;$('vsum').textContent='暫時讀不到統計，不影響提交。'}});load();
 $('cyo').onclick=()=>sent=true;document.addEventListener('visibilitychange',()=>{if(sent&&!document.hidden){sent=false;$('cyd').close();load()}});
