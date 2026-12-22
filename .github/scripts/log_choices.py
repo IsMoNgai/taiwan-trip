@@ -49,19 +49,19 @@ def read_choices(body, days, stops):
 
 def main():
     with open("index.html", encoding="utf-8") as f:
-        picked = read_choices(os.environ["ISSUE_BODY"], *known_days_and_stops(f.read()))
+        picked = read_choices(os.environ["CHOICES_TEXT"], *known_days_and_stops(f.read()))
     full = os.path.exists(LOG) and os.path.getsize(LOG) > MAX_LOG_BYTES
     logged = any(picked.values()) and not full
     if logged:
-        user = re.sub(r"[^A-Za-z0-9\-\[\]]", "", os.environ["ISSUE_USER"])
-        who = CONFIRMED.get(user.lower())
-        sent = datetime.strptime(os.environ["ISSUE_TIME"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        local = sent.astimezone(timezone(timedelta(hours=8)))
-        lines = [
-            f"\n## {local:%Y-%m-%d %H:%M}（台灣時間）\n",
-            f"- 帳號：`{user}`，" + (f"✅ 已確認是 {who}" if who else "⚠️ 未確認身分"),
-            f"- 提交：#{int(os.environ['ISSUE_NUMBER'])}",
-        ]
+        number = os.environ.get("ISSUE_NUMBER", "")
+        if number:
+            user = re.sub(r"[^A-Za-z0-9\-\[\]]", "", os.environ["ISSUE_USER"])
+            who = CONFIRMED.get(user.lower())
+            sender = f"GitHub 帳號 `{user}`，" + (f"✅ 已確認是 {who}" if who else "⚠️ 未確認身分") + f"（#{int(number)}）"
+        else:
+            sender = "✅ 網站提交，密碼正確"
+        now = datetime.now(timezone(timedelta(hours=8)))
+        lines = [f"\n## {now:%Y-%m-%d %H:%M}（台灣時間）\n", f"- 來源：{sender}"]
         for c in CHOICES:
             lines.append(f"- {c}：" + ("" if picked[c] else "沒有"))
             lines += [f"  - {p}" for p in picked[c]]
