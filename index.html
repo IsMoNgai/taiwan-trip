@@ -61,7 +61,7 @@ td small{display:block}
 <section id="cyrus"><h2>給 Cyrus 的打氣專區</h2><ul class="t todo"><li><time>走路</time><div><b>大部分路程，車子會替你走</b><span>兩台車每台要跑 1,209 km，你只要負責下車後那一小段。每多走一步，夜市就能多吃一口。</span></div></li><li><time>手氣</time><div><b>好運先留給夜市的彈珠台</b><span>贏了有獎品，輸了也只是少一杯珍奶。其他的局，等回家再說。</span></div></li><li><time>電腦</time><div><b>laptop 也需要放假</b><span>讓它在酒店好好充電，你出來看海。關山的夕陽，比螢幕好看。</span></div></li><li><time>行程</time><div><b>想抱怨之前，先吃一口東西</b><span>吃完還想抱怨，每天限額一次，而且要邊走邊說。</span></div></li></ul><p class="cap">Cyrus，少了你，這趟就不好玩了。一起走吧！</p></section></div></main>
 <div class="cur" role="group" aria-label="顯示貨幣"><button type="button" id="cur-twd" aria-pressed="true">台幣</button><button type="button" id="cur-hkd" aria-pressed="false">港幣</button></div>
 <button type="button" id="cys">提交</button>
-<dialog id="cyd" aria-labelledby="cyt"><h2 id="cyt">你的選擇</h2><p id="cym"></p><textarea id="cyx" readonly aria-label="你的選擇"></textarea><div class="a"><button type="button" id="cyg">分享</button><button type="button" id="cyc">複製文字</button><button type="button" id="cyq">返回修改</button></div></dialog>
+<dialog id="cyd" aria-labelledby="cyt"><h2 id="cyt">提交給 Mo</h2><p id="cym"></p><textarea id="cyx" readonly aria-label="你的選擇"></textarea><div class="a"><a id="cyg" target="_blank" rel="noopener">用 Gmail 寄給 Mo</a><a id="cye">用其他電郵 App 寄</a><a id="cyi" target="_blank" rel="noopener">記錄到 GitHub</a><button type="button" id="cyc">複製文字</button><button type="button" id="cyq">返回修改</button></div></dialog>
 <script src="leaflet.js"></script>
 <script>{const $=i=>document.getElementById(i);
 const route=[[327,75],[287,126],[249,179],[227,239],[196,261],[192,370],[153,462],[167,530],[218,581],[232,607],[246,649],[259,658],[262,625],[266,583],[278,555],[311,506],[324,438],[340,398],[357,335],[388,278],[401,235],[430,164],[425,113],[371,73]];
@@ -98,8 +98,8 @@ $('rate').textContent=h?'港幣按 1 港元＝4.17 台幣換算，四捨五入�
 try{localStorage.setItem('cur',h?'hkd':'twd')}catch{}};
 $('cur-twd').onclick=()=>cur(false);$('cur-hkd').onclick=()=>cur(true);
 try{if(localStorage.getItem('cur')==='hkd')cur(true)}catch{}
-// Cyrus mode: a want / don't-want pair beside each stop; the answers are shared or copied as text
-const SKIP=/抵達|會合|取車|回程|機場|施工段|退房|晚會結束|^(台南入住|台東入住，休息|台北入住，晚餐)$/,picks=[];
+// Cyrus mode: a want / don't-want pair beside each stop, sent to Mo as an email the sender reviews first
+const TO='mongaiwaiyin@gmail.com',SKIP=/抵達|會合|取車|回程|機場|施工段|退房|晚會結束|^(台南入住|台東入住，休息|台北入住，晚餐)$/,picks=[];
 let saved={};try{saved=JSON.parse(localStorage.getItem('cyrus'))||{}}catch{}
 document.querySelectorAll('#days .t li').forEach(li=>{const name=li.querySelector('b').textContent,sec=li.closest('section');if(/台積電/.test(name)){const m=document.createElement('div');m.className='pk';m.append(document.createElement('b'));m.firstChild.textContent='必去，不能選';li.append(m);return}if(SKIP.test(name))return;
 const r=li.closest('[id^=r]'),time=li.querySelector('time').textContent,taipei=/\//.test(time),day=taipei?time:sec.querySelector('.date').textContent+(r?'路線 '+T[+r.id[1]].textContent:'');
@@ -111,10 +111,11 @@ const count=()=>{const n=picks.filter(p=>p.v).length;$('cys').textContent=n?`提
 const cy=h=>{document.body.classList.toggle('cy',h);$('cyb').setAttribute('aria-pressed',h);$('cyb').textContent=h?'關閉選行程':'Cyrus 選行程';$('cyh').hidden=!h};
 $('cyb').onclick=()=>cy(!document.body.classList.contains('cy'));
 $('cys').onclick=()=>{const part=t=>{const a=picks.filter(p=>p.v===t);let d='';return`【${t}】\n`+(a.length?a.map(p=>(p.day===d?'':(d=p.day)+'\n')+'・'+p.label).join('\n'):'（沒有）')};
-const any=picks.some(p=>p.v),t=part('想去')+'\n\n'+part('不想去')+`\n\n沒有剔的景點：${picks.filter(p=>!p.v).length} 個`;
-$('cyx').value=t;$('cym').textContent=any?'還差一步：分享或複製這段文字，傳給安排行程的人。':'你還沒有剔任何景點。先返回，剔好再提交。';
-$('cyc').style.display=any?'':'none';$('cyg').style.display=any&&navigator.share?'':'none';$('cyc').textContent='複製文字';$('cyd').showModal();$('cyx').scrollTop=0};
-$('cyg').onclick=()=>navigator.share({title:'Cyrus 的台灣行程選擇',text:$('cyx').value}).catch(()=>{});
+const any=picks.some(p=>p.v),t=part('想去')+'\n\n'+part('不想去')+`\n\n沒有剔的景點：${picks.filter(p=>!p.v).length} 個`,q=encodeURIComponent('Cyrus 的台灣行程選擇'),b=encodeURIComponent(t);
+$('cyx').value=t;$('cym').textContent=any?'還差一步：選一個方法開啟電郵，再按「傳送」，Mo 才會收到。「記錄到 GitHub」另外留一份公開紀錄：要有 GitHub 帳號，打開後按「Create」。':'你還沒有剔任何景點。先返回，剔好再提交。';
+$('cyg').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TO)}&su=${q}&body=${b}`;$('cye').href=`mailto:${TO}?subject=${q}&body=${b.replace(/%0A/g,'%0D%0A')}`;
+$('cyi').href=`https://github.com/IsMoNgai/taiwan-trip/issues/new?title=${encodeURIComponent('行程選擇')}&body=${b}`;
+for(const i of['cyg','cye','cyi','cyc'])$(i).style.display=any?'':'none';$('cyc').textContent='複製文字';$('cyd').showModal();$('cyx').scrollTop=0};
 $('cyq').onclick=()=>$('cyd').close();
-$('cyc').onclick=async()=>{const x=$('cyx');x.focus();x.select();let ok=false;try{await navigator.clipboard.writeText(x.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('cyc').textContent=ok?'已複製，貼到訊息傳出去':'文字已選取，請手動複製'};
+$('cyc').onclick=async()=>{const x=$('cyx');x.focus();x.select();let ok=false;try{await navigator.clipboard.writeText(x.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('cyc').textContent=ok?'已複製，貼到訊息傳給 Mo':'文字已選取，請手動複製'};
 }</script></body></html>
