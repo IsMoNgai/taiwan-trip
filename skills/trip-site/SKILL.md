@@ -134,7 +134,7 @@ cp ../made/s-*.jpg ../made/photo-credits.json .
 5. 下半部的 `<section>`：費用、車費、`cash`、`card`、`pack`、`off`、`cars`、`rules`、`tpe`、`cyrus`。按新行程重寫有用的，其餘整段刪掉。**合計要自己重新加一次。**
 6. 貨幣：程式會找 `NT$` 開頭的金額換算。改 `RATE`、`money` 和 `cur` 裡的 `NT\$`、`台幣`、`HK$`、`港幣`、`#rate` 的文字和 `.cur` 兩個按鈕。只有一種貨幣就刪掉 `.cur` 和 `// currency switch` 至 `try{if(localStorage.getItem('cur')…` 那一段。
 7. 投票：`SKIP` 是不用投票的項目（機場、入住、退房），`/台積電/` 是必去、不能選的景點。兩個都要換。沒有必去的，就寫 `/(?!)/`。
-8. 全頁搜尋 `12/29`、`海線`、`台灣`、`NT$`、`Mo`、`Cyrus`、`mongaiwaiyin`，確認沒有舊內容。`text()` 和提示文字裡的 `12/29 路線` 也要改。
+8. 全頁搜尋 `12/29`、`海線`、`台灣`、`NT$`、`Mo`、`Cyrus`、`mongaiwaiyin`、`splitwise`，確認沒有舊內容。`text()` 和提示文字裡的 `12/29 路線` 也要改。
 
 **改完每一步都打開網頁看一次。**整頁只有一個 `<script>`，重複宣告一個 `const` 就會令所有功能停掉。
 
