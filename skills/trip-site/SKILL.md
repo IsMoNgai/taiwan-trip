@@ -203,6 +203,8 @@ cp ../made/s-*.jpg ../made/photo-credits.json .
 <ul class="t"><li><time>11:00</time><div><b>太宰府天滿宮</b><span>停約 1.5 小時</span></div><!-- 相片區塊 --></li></ul></section>
 ```
 
+每個景點下面有導航按鈕，點一下直接開 Google 地圖導航：`<p class="nav"><a class="nv" href="https://www.google.com/maps/dir/?api=1&amp;destination=名稱&amp;destination_place_id=ChIJ…&amp;travelmode=driving">導航：名稱</a></p>`（不開車就用 `transit`）。名稱和 place id 都要換成新行程的；查不到 place id 就整個參數拿走，不要自己編。公開網站不要放住處的導航按鈕。
+
 由上至下逐項改：
 
 1. `<title>`、`<h1>`、頁首兩行、`<svg id="map">` 的 `aria-label`、離線地圖連結的檔名（兩處）。
